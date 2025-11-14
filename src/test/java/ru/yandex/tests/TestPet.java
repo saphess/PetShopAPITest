@@ -1,6 +1,5 @@
 package ru.yandex.tests;
 
-import io.github.artsok.RepeatedIfExceptionsTest;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,13 +17,13 @@ public class TestPet extends APITestBase {
     @BeforeEach
     void shouldCreateNewPet() throws InterruptedException {
         this.pet = CreateModels.createRandomPet();
-        Response response = apiClient.AddNewPetResponse(pet);
+        Response response = apiClientPet.AddNewPetResponse(pet);
 
         response.then().statusCode(200);
         Long createdId = response.jsonPath().getLong("id");
         this.pet.setId(createdId);
 
-        Thread.sleep(15000);
+        Thread.sleep(20000);
     }
 
     @Test
@@ -36,7 +35,7 @@ public class TestPet extends APITestBase {
                 imageFile
         );
 
-        apiClient.UploadImageResponse(uploadImage).then()
+        apiClientPet.UploadImageResponse(uploadImage).then()
                 .statusCode(200)
                 .body("code", equalTo(200))
                 .body("type", equalTo("unknown"));
@@ -47,14 +46,14 @@ public class TestPet extends APITestBase {
         String newName = "NewName";
         pet.setName(newName);
 
-        apiClient.UpdatePetResponse(pet).then()
+        apiClientPet.UpdatePetResponse(pet).then()
                 .statusCode(200)
                 .body("name", equalTo(newName));
     }
 
     @Test
     void shouldGetPetsByStatus() {
-        apiClient.FindByStatusResponse(pet.getStatus()).then()
+        apiClientPet.FindByStatusResponse(pet).then()
                 .statusCode(200)
                 .body("$", hasSize(greaterThan(0)))
                 .body("[0].id", notNullValue())
@@ -63,13 +62,21 @@ public class TestPet extends APITestBase {
     }
 
     @Test
-    void shouldGetExistPetById() {
-        apiClient.FindByPetIdResponse(pet.getId()).then()
-                .statusCode(200)
-                .body("id", equalTo((int) pet.getId()));
+    void shouldGetExistPetById() throws InterruptedException {
+        for (int i = 0; true; i++) {
+            try {
+                apiClientPet.FindByPetIdResponse(pet.getId()).then()
+                        .statusCode(200)
+                        .body("id", equalTo((int) pet.getId()));
+                break;
+            } catch (AssertionError e) {
+                if (i == 5) throw e;
+                Thread.sleep(2000);
+            }
+        }
     }
 
-    @RepeatedIfExceptionsTest(repeats = 3)
+    @Test
     void shouldUpdatePetWithFormData() throws InterruptedException {
         String newName = "Timosha";
         String newStatus = "other status";
@@ -77,15 +84,32 @@ public class TestPet extends APITestBase {
         pet.setName(newName);
         pet.setStatus(newStatus);
 
-        apiClient.UpdatePetWithFormDataResponse(pet, newName, newStatus).then()
-                .statusCode(200)
-                .body("code", equalTo(200))
-                .body("message", equalTo(String.valueOf(pet.getId())));
+        for (int i = 0; true; i++) {
+            try {
+                apiClientPet.UpdatePetWithFormDataResponse(pet, newName, newStatus).then()
+                        .statusCode(200)
+                        .body("code", equalTo(200))
+                        .body("message", equalTo(String.valueOf(pet.getId())));
+                break;
+            } catch (AssertionError e) {
+                if (i == 5) throw e;
+                Thread.sleep(2000);
+            }
+        }
 
-        Thread.sleep(15000);
 
-        apiClient.FindByPetIdResponse(pet.getId()).then()
-                .body("name", equalTo(newName))
-                .body("status", equalTo(newStatus));
+        for (int i = 0; true; i++) {
+            try {
+                apiClientPet.FindByPetIdResponse(pet.getId()).then()
+                        .body("name", equalTo(newName))
+                        .body("status", equalTo(newStatus));
+                break;
+            } catch (AssertionError e) {
+                if (i == 5) throw e;
+                Thread.sleep(2000);
+            }
+        }
     }
+
+    // + тесты на ручку DELETE pet
 }

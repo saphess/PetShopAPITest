@@ -1,12 +1,12 @@
 package ru.yandex.utils;
 
 import com.github.javafaker.Faker;
+import ru.yandex.models.Order;
 import ru.yandex.models.Pet;
 
 import java.util.List;
 
-import static ru.yandex.utils.DataGenerator.getRandomCategoryName;
-import static ru.yandex.utils.DataGenerator.getRandomId;
+import static ru.yandex.utils.DataGenerator.*;
 
 public class CreateModels {
     static final Faker faker = new Faker();
@@ -26,7 +26,18 @@ public class CreateModels {
                         .id(getRandomId())
                         .name("friendly")
                         .build()))
-                .status("available")
+                .status(getRandomPetStatus())
+                .build();
+    }
+
+    public static Order createRandomOrder(long petId, Boolean complete) {
+        return Order.builder()
+                .id(RandomGenerator.getRandomInt(1, 10))
+                .petId(petId)
+                .quantity(RandomGenerator.getRandomInt(1, 50))
+                .shipDate(getFutureShipDate())
+                .status(getRandomOrderStatus())
+                .complete(complete)
                 .build();
     }
 }

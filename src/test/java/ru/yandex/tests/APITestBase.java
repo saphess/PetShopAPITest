@@ -1,16 +1,18 @@
 package ru.yandex.tests;
 
 import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.filter.log.LogDetail;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import lombok.Getter;
-import ru.yandex.client.APIClient;
+import ru.yandex.client.APIClientBase;
+import ru.yandex.client.APIClientPet;
+import ru.yandex.client.APIClientShop;
 
 public abstract class APITestBase {
     @Getter
     protected final RequestSpecification spec;
-    protected final APIClient apiClient;
+    protected final APIClientPet apiClientPet;
+    protected final APIClientShop apiClientShop;
 
     public APITestBase() {
         this.spec = new RequestSpecBuilder()
@@ -19,7 +21,8 @@ public abstract class APITestBase {
                 .setContentType(ContentType.JSON)
                 .build();
 
-        this.apiClient = new APIClient(spec);
+        this.apiClientPet = new APIClientPet(spec);
+        this.apiClientShop = new APIClientShop(spec);
     }
 
 }

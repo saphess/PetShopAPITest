@@ -8,13 +8,13 @@ import ru.yandex.models.UploadImage;
 
 import static io.restassured.RestAssured.given;
 
-public class APIClient {
+public class APIClientPet extends APIClientBase {
     private final RequestSpecification spec;
 
-    public APIClient(RequestSpecification spec) {
+    public APIClientPet(RequestSpecification spec) {
+        super(spec);
         this.spec = spec;
     }
-
 
     public Response AddNewPetResponse(Pet pet) {
         return given()
@@ -40,17 +40,17 @@ public class APIClient {
                 .when().put("/pet");
     }
 
-    public Response FindByStatusResponse(String status) {
+    public Response FindByStatusResponse(Pet pet) {
         return given()
                 .spec(spec)
-                .queryParams("status", status)
+                .queryParams("status", pet.getStatus())
                 .when().get("/pet/findByStatus");
     }
 
     public Response FindByPetIdResponse(long id) {
         return given()
                 .spec(spec)
-                .pathParam("petId", id)
+                .pathParam("petId", id).log().all()
                 .when().get("/pet/{petId}");
     }
 
@@ -64,11 +64,11 @@ public class APIClient {
                 .when().post("/pet/{petId}");
     }
 
-    public Response DeletePetResponse(String apiKey, long petId) {
+    public Response DeletePetResponse(String apiKey, Pet pet) {
         return given()
                 .spec(spec)
                 .header("api_key", apiKey)
-                .pathParam("petId", petId)
+                .pathParam("petId", pet.getId())
                 .when().delete("/pet/{petId}");
     }
 }

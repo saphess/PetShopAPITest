@@ -1,5 +1,7 @@
 package ru.yandex.utils;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Random;
 
 import static ru.yandex.utils.RandomGenerator.getRandomLong;
@@ -12,13 +14,24 @@ public class DataGenerator {
         return getRandomLong(min, max);
     }
 
-    public static String getRandomStatus() {
+    public static String getRandomPetStatus() {
         String[] statuses = {"available", "pending", "sold"};
+        return statuses[random.nextInt(statuses.length)];
+    }
+
+    public static String getRandomOrderStatus() {
+        String[] statuses = {"placed", "approved", "delivered"};
         return statuses[random.nextInt(statuses.length)];
     }
 
     public static String getRandomCategoryName() {
         String[] names = {"dog", "cat", "fish", "hamster", "rat", "guinea pig", "parrot", "lizard"};
         return names[random.nextInt(names.length)];
+    }
+
+    public static String getFutureShipDate() {
+        return ZonedDateTime.now()
+                .plusDays(3)
+                .format(DateTimeFormatter.ISO_INSTANT);
     }
 }

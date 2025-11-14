@@ -1,5 +1,6 @@
 package ru.yandex.tests;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -21,6 +22,7 @@ public abstract class APITestBase {
                 .setBaseUri("https://petstore.swagger.io/v2")
                 .setAccept(ContentType.JSON)
                 .setContentType(ContentType.JSON)
+                .addFilter(new AllureRestAssured())
                 .build();
 
         this.apiClientPet = new APIClientPet(spec);

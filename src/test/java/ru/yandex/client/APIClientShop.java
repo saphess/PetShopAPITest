@@ -6,7 +6,7 @@ import ru.yandex.models.Order;
 
 import static io.restassured.RestAssured.given;
 
-public class APIClientShop extends APIClientBase{
+public class APIClientShop extends APIClientBase {
     private final RequestSpecification spec;
 
     public APIClientShop(RequestSpecification spec) {

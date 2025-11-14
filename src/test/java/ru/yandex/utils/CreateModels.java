@@ -3,6 +3,7 @@ package ru.yandex.utils;
 import com.github.javafaker.Faker;
 import ru.yandex.models.Order;
 import ru.yandex.models.Pet;
+import ru.yandex.models.User;
 
 import java.util.List;
 
@@ -38,6 +39,19 @@ public class CreateModels {
                 .shipDate(getFutureShipDate())
                 .status(getRandomOrderStatus())
                 .complete(complete)
+                .build();
+    }
+
+    public static User createRandomUser() {
+        return User.builder()
+                .id(getRandomId())
+                .username(getRandomLongString())
+                .firstName(faker.name().firstName())
+                .lastName(faker.name().lastName())
+                .email(faker.internet().emailAddress())
+                .password(faker.internet().password())
+                .phone(faker.phoneNumber().phoneNumber())
+                .userStatus(RandomGenerator.getRandomInt(0, 10))
                 .build();
     }
 }

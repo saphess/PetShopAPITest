@@ -8,8 +8,10 @@ import static ru.yandex.utils.RandomGenerator.getRandomLong;
 
 public class DataGenerator {
     static final Random random = new Random();
+
     public static long getRandomId() {
-        long min = 100_000L;;
+        long min = 100_000L;
+        ;
         long max = 999_999L;
         return getRandomLong(min, max);
     }
@@ -32,6 +34,19 @@ public class DataGenerator {
     public static String getFutureShipDate() {
         return ZonedDateTime.now()
                 .plusDays(3)
-                .format(DateTimeFormatter.ISO_INSTANT);
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+    }
+
+    public static String getRandomLongString() {
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder(50);
+
+        for (int i = 0; i < 50; i++) {
+            int index = random.nextInt(characters.length());
+            sb.append(characters.charAt(index));
+        }
+
+        return "user" + sb.toString();
     }
 }

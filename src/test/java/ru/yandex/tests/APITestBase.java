@@ -7,12 +7,14 @@ import lombok.Getter;
 import ru.yandex.client.APIClientBase;
 import ru.yandex.client.APIClientPet;
 import ru.yandex.client.APIClientShop;
+import ru.yandex.client.ApiClientUser;
 
 public abstract class APITestBase {
     @Getter
     protected final RequestSpecification spec;
     protected final APIClientPet apiClientPet;
     protected final APIClientShop apiClientShop;
+    protected final ApiClientUser apiClientUser;
 
     public APITestBase() {
         this.spec = new RequestSpecBuilder()
@@ -23,6 +25,7 @@ public abstract class APITestBase {
 
         this.apiClientPet = new APIClientPet(spec);
         this.apiClientShop = new APIClientShop(spec);
+        this.apiClientUser = new ApiClientUser(spec);
     }
 
 }

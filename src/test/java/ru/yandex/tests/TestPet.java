@@ -10,6 +10,7 @@ import ru.yandex.utils.CreateModels;
 import java.io.File;
 
 import static org.hamcrest.Matchers.*;
+import static ru.yandex.utils.RetryRequest.retryRequest;
 
 public class TestPet extends APITestBase {
     private Pet pet;
@@ -63,17 +64,10 @@ public class TestPet extends APITestBase {
 
     @Test
     void shouldGetExistPetById() throws InterruptedException {
-        for (int i = 0; true; i++) {
-            try {
-                apiClientPet.FindByPetIdResponse(pet.getId()).then()
-                        .statusCode(200)
-                        .body("id", equalTo((int) pet.getId()));
-                break;
-            } catch (AssertionError e) {
-                if (i == 5) throw e;
-                Thread.sleep(2000);
-            }
-        }
+        Response response = retryRequest(() -> apiClientPet.FindByPetIdResponse(pet.getId()));
+        response.then()
+                .statusCode(200)
+                .body("id", equalTo((int) pet.getId()));
     }
 
     @Test
@@ -84,31 +78,19 @@ public class TestPet extends APITestBase {
         pet.setName(newName);
         pet.setStatus(newStatus);
 
-        for (int i = 0; true; i++) {
-            try {
-                apiClientPet.UpdatePetWithFormDataResponse(pet, newName, newStatus).then()
-                        .statusCode(200)
-                        .body("code", equalTo(200))
-                        .body("message", equalTo(String.valueOf(pet.getId())));
-                break;
-            } catch (AssertionError e) {
-                if (i == 5) throw e;
-                Thread.sleep(2000);
-            }
-        }
+        Response responseUpdate = retryRequest(() -> apiClientPet.UpdatePetWithFormDataResponse(pet, newName, newStatus));
+        responseUpdate.then()
+                .statusCode(200)
+                .body("code", equalTo(200))
+                .body("message", equalTo(String.valueOf(pet.getId())));
 
+        Thread.sleep(10000);
 
-        for (int i = 0; true; i++) {
-            try {
-                apiClientPet.FindByPetIdResponse(pet.getId()).then()
-                        .body("name", equalTo(newName))
-                        .body("status", equalTo(newStatus));
-                break;
-            } catch (AssertionError e) {
-                if (i == 5) throw e;
-                Thread.sleep(2000);
-            }
-        }
+        Response responseGet = retryRequest(() -> apiClientPet.FindByPetIdResponse(pet.getId()));
+        responseGet.then()
+                .statusCode(200)
+                .body("name", equalTo(newName))
+                .body("status", equalTo(newStatus));
     }
 
     // + тесты на ручку DELETE pet

@@ -50,7 +50,7 @@ public class APIClientPet extends APIClientBase {
     public Response FindByPetIdResponse(long id) {
         return given()
                 .spec(spec)
-                .pathParam("petId", id).log().all()
+                .pathParam("petId", id)
                 .when().get("/pet/{petId}");
     }
 
